@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 GameZone Brainrot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="icon" type="image/png" href="logo siuu.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div id="particles-bg"></div>
+
+    <audio id="bg-music" loop>
+        <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- HUD FIJO -->
+    <div class="game-hud">
+        <div class="currency-container">
+            <div class="currency coin"><span>🪙</span><span id="coin-count">0</span></div>
+            <div class="currency diamond"><span>💎</span><span id="diamond-count">0</span></div>
+        </div>
+        <div class="hud-buttons">
+            <button id="btn-market"          class="btn-hud btn-hud-orange">🛒</button>
+            <button id="btn-character-index" class="btn-hud btn-hud-red">📖</button>
+            <button id="btn-roulette-menu"   class="btn-hud btn-hud-gold">🎡</button>
+            <button id="btn-music"           class="btn-hud btn-hud-music">🎵 OFF</button>
+        </div>
+    </div>
+
+    <!-- MODAL DE VICTORIA -->
+    <div id="win-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-fireworks">🎆🎉🎊</div>
+            <h2 class="modal-title">¡GANASTE! 🏆</h2>
+            <p id="modal-score-text" class="modal-score"></p>
+            <p id="modal-time-text" class="modal-time"></p>
+            <div id="modal-reward" class="modal-reward"></div>
+            <button id="modal-btn-menu" class="btn-primary modal-btn">🏠 Menú</button>
+            <button id="modal-btn-replay" class="btn-secondary modal-btn">🔄 Repetir</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- MENÚ PRINCIPAL -->
+    <div id="menu-screen" class="screen active">
+        <div class="menu-logo">
+            <h1 class="title">🎮 GameZone<br><span>Brainrot</span></h1>
+            <p class="menu-subtitle">¡El universo Sigma te espera, bro!</p>
+        </div>
+        <button id="btn-jugar" class="btn-primary btn-pulse">⚡ ¡JUGAR AHORA!</button>
+        <div class="panels-container">
+            <div class="panel">
+                <h3>🎯 Nivel</h3>
+                <div class="level-buttons">
+                    <button class="btn-level facil"   data-level="facil">⭐ Fácil</button>
+                    <button class="btn-level normal"  data-level="normal">🔥 Normal</button>
+                    <button class="btn-level dificil" data-level="dificil">💀 Difícil</button>
+                </div>
+            </div>
+            <div class="panel">
+                <h3>🏆 Mejor Puntaje</h3>
+                <div class="trophy">🏆</div>
+                <p id="high-score" class="record-val">0 pts</p>
+            </div>
+            <div class="panel">
+                <h3>⏱️ Récord</h3>
+                <div class="clock">⚡</div>
+                <p id="best-time" class="record-val">--:--</p>
+            </div>
+        </div>
+        <div class="menu-buttons-bottom">
+            <button id="btn-leaderboard" class="btn-secondary">🏅 Tabla de Posiciones</button>
+            <button id="btn-more-games"  class="btn-more">🕹️ Más Juegos</button>
+        </div>
+        <div class="menu-tip" id="menu-tip">💡 Tip: Farmea Rizz y canjéalo en el Mercado</div>
+    </div>
+
+    <!-- JUEGO DE MEMORIA -->
+    <div id="game-screen" class="screen">
+        <div class="game-header">
+            <button id="btn-back" class="btn-secondary btn-sm">← Menú</button>
+            <div class="stats">
+                <div class="stat-chip">⭐ <span id="current-score">0</span></div>
+                <div class="stat-chip">⏱️ <span id="current-time">00:00</span></div>
+                <div class="stat-chip">🃏 <span id="current-pairs">0/0</span></div>
+            </div>
+        </div>
+        <div id="game-board" class="board"></div>
+        <div id="combo-display" class="combo-display hidden">🔥 COMBO x<span id="combo-count">1</span></div>
+    </div>
+
+    <!-- TABLA DE POSICIONES -->
+    <div id="leaderboard-screen" class="screen">
+        <h2 class="title">🏅 Tabla de<br><span>Posiciones</span></h2>
+        <div class="leaderboard-container">
+            <table id="leaderboard-table">
+                <thead><tr><th>#</th><th>Puntos</th><th>Tiempo</th><th>Nivel</th></tr></thead>
+                <tbody id="leaderboard-body"></tbody>
+            </table>
+        </div>
+        <button id="btn-back-leaderboard" class="btn-primary" style="margin-top:30px;">🏠 Volver</button>
+    </div>
+
+    <!-- MÁS JUEGOS -->
+    <div id="more-games-screen" class="screen">
+        <h2 class="title">🕹️ Más<br><span>Juegos</span></h2>
+        <div class="games-grid">
+            <div class="game-card">
+                <div class="game-icon">🐍</div>
+                <h3>Snake</h3>
+                <p class="game-desc">Clásico con esteroides sigma</p>
+                <button id="btn-open-snake" class="btn-secondary">JUGAR</button>
+            </div>
+            <div class="game-card">
+                <div class="game-icon">❌⭕</div>
+                <h3>Tres en Raya</h3>
+                <p class="game-desc">Demuestra tu inteligencia</p>
+                <button id="btn-open-ttt" class="btn-secondary">JUGAR</button>
+            </div>
+            <div class="game-card">
+                <div class="game-icon">🐹</div>
+                <h3>Atrapa al Topo</h3>
+                <p class="game-desc">Aplasta topos con combo</p>
+                <button id="btn-open-mole" class="btn-secondary">JUGAR</button>
+            </div>
+            <div class="game-card">
+                <div class="game-icon">✊🖐️✌️</div>
+                <h3>Piedra, Papel...</h3>
+                <p class="game-desc">Derrota a la CPU</p>
+                <button id="btn-open-rps" class="btn-secondary">JUGAR</button>
+            </div>
+            <div class="game-card">
+                <div class="game-icon">🗿</div>
+                <h3>Rizz Clicker</h3>
+                <p class="game-desc">Farmea Rizz y hazte Sigma</p>
+                <button id="btn-open-brainrot" class="btn-more">FARMear</button>
+            </div>
+        </div>
+        <button id="btn-back-more-games" class="btn-primary" style="margin-top:30px;">🏠 Volver</button>
+    </div>
+
+    <!-- SNAKE -->
+    <div id="snake-screen" class="screen">
+        <h2 class="title">🐍 Snake</h2>
+        <div class="stats" style="margin-bottom:12px;">
+            <div class="stat-chip">🍎 <span id="snake-score">0</span></div>
+            <div class="stat-chip">🏆 Best: <span id="snake-best">0</span></div>
+        </div>
+        <canvas id="snake-canvas" width="400" height="400"></canvas>
+        <p class="hint-text">⌨️ Flechas del teclado</p>
+        <div class="snake-controls">
+            <button class="btn-arrow" id="snake-up">▲</button>
+            <div style="display:flex;gap:8px;">
+                <button class="btn-arrow" id="snake-left">◄</button>
+                <button class="btn-arrow" id="snake-down">▼</button>
+                <button class="btn-arrow" id="snake-right">►</button>
+            </div>
+        </div>
+        <button id="btn-back-snake" class="btn-primary" style="margin-top:15px;">🏠 Volver</button>
+    </div>
+
+    <!-- TRES EN RAYA -->
+    <div id="ttt-screen" class="screen">
+        <h2 class="title">❌ Tres en<br><span>Raya</span> ⭕</h2>
+        <div class="ttt-score-bar">
+            <div class="ttt-score-box">❌ <span id="ttt-wins-x">0</span></div>
+            <div class="ttt-score-box draw">🤝 <span id="ttt-draws">0</span></div>
+            <div class="ttt-score-box">⭕ <span id="ttt-wins-o">0</span></div>
+        </div>
+        <h3 id="ttt-status" class="ttt-status-text">Turno de: ❌</h3>
+        <div id="ttt-board" class="ttt-board">
+            <div class="ttt-cell" data-index="0"></div><div class="ttt-cell" data-index="1"></div><div class="ttt-cell" data-index="2"></div>
+            <div class="ttt-cell" data-index="3"></div><div class="ttt-cell" data-index="4"></div><div class="ttt-cell" data-index="5"></div>
+            <div class="ttt-cell" data-index="6"></div><div class="ttt-cell" data-index="7"></div><div class="ttt-cell" data-index="8"></div>
+        </div>
+        <div style="display:flex;gap:15px;margin-top:25px;">
+            <button id="btn-reset-ttt" class="btn-secondary">🔄 Reiniciar</button>
+            <button id="btn-back-ttt" class="btn-primary">🏠 Volver</button>
+        </div>
+    </div>
+
+    <!-- ATRAPA AL TOPO -->
+    <div id="mole-screen" class="screen">
+        <h2 class="title">🐹 Atrapa al<br><span>Topo</span></h2>
+        <div class="stats" style="margin-bottom:12px;">
+            <div class="stat-chip">💥 <span id="mole-score">0</span></div>
+            <div class="stat-chip">⏳ <span id="mole-time">30</span>s</div>
+            <div class="stat-chip">🔥 x<span id="mole-combo">1</span></div>
+        </div>
+        <div class="mole-grid">
+            <div class="hole" data-index="0"><div class="mole">🐹</div></div>
+            <div class="hole" data-index="1"><div class="mole">🐹</div></div>
+            <div class="hole" data-index="2"><div class="mole">🐹</div></div>
+            <div class="hole" data-index="3"><div class="mole">🐹</div></div>
+            <div class="hole" data-index="4"><div class="mole">🐹</div></div>
+            <div class="hole" data-index="5"><div class="mole">🐹</div></div>
+            <div class="hole" data-index="6"><div class="mole">🐹</div></div>
+            <div class="hole" data-index="7"><div class="mole">🐹</div></div>
+            <div class="hole" data-index="8"><div class="mole">🐹</div></div>
+        </div>
+        <div style="display:flex;gap:15px;margin-top:25px;">
+            <button id="btn-start-mole" class="btn-secondary">▶ Iniciar</button>
+            <button id="btn-back-mole"  class="btn-primary">🏠 Volver</button>
+        </div>
+    </div>
+
+    <!-- PIEDRA PAPEL TIJERA -->
+    <div id="rps-screen" class="screen">
+        <h2 class="title">✊ Piedra,<br><span>Papel o Tijera</span></h2>
+        <div class="rps-scoreboard">
+            <div class="rps-score-item">👤 Tú<br><span id="rps-player-score" class="rps-num">0</span></div>
+            <div class="rps-score-item draw">🤝<br><span id="rps-draw-score" class="rps-num">0</span></div>
+            <div class="rps-score-item">🤖 CPU<br><span id="rps-cpu-score" class="rps-num">0</span></div>
+        </div>
+        <div class="rps-arena">
+            <div class="rps-side">
+                <h3>Tú</h3>
+                <div id="rps-player-choice" class="rps-emoji">❓</div>
+            </div>
+            <div class="rps-vs">VS</div>
+            <div class="rps-side">
+                <h3>CPU</h3>
+                <div id="rps-cpu-choice" class="rps-emoji">🤖</div>
+            </div>
+        </div>
+        <h3 id="rps-result" class="rps-result-text">¡Elige tu jugada!</h3>
+        <div class="rps-controls">
+            <button class="btn-rps" data-choice="✊">✊<br><small>Piedra</small></button>
+            <button class="btn-rps" data-choice="🖐️">🖐️<br><small>Papel</small></button>
+            <button class="btn-rps" data-choice="✌️">✌️<br><small>Tijera</small></button>
+        </div>
+        <button id="btn-back-rps" class="btn-primary" style="margin-top:15px;">🏠 Volver</button>
+    </div>
+
+    <!-- RIZZ CLICKER -->
+    <div id="brainrot-screen" class="screen">
+        <h2 class="title">🗿 Rizz<br><span>Clicker</span></h2>
+        <div class="rizz-hud">
+            <div class="rizz-stat">📈 Rizz: <strong id="rizz-score">0</strong></div>
+            <div class="rizz-stat">👆 /click: <strong id="rizz-per-click-display">1</strong></div>
+            <div class="rizz-stat">⚡ /seg: <strong id="rizz-per-sec-display">0</strong></div>
+        </div>
+        <div class="rizz-click-area">
+            <button id="btn-rizz-click" class="btn-rizz-main">🗿</button>
+        </div>
+        <div class="upgrades-container">
+            <h3 class="upgrades-title">🛒 Upgrades Sigma</h3>
+            <div class="upgrade-grid">
+                <div class="upgrade-card">
+                    <span class="upgrade-icon">🤫</span>
+                    <div class="upgrade-info"><b>Mewing</b><small>+1/click</small></div>
+                    <button id="btn-upgrade-mewing" class="btn-upgrade"><span id="cost-mewing">50 Rizz</span></button>
+                </div>
+                <div class="upgrade-card">
+                    <span class="upgrade-icon">🚽</span>
+                    <div class="upgrade-info"><b>Skibidi</b><small>+1/seg</small></div>
+                    <button id="btn-upgrade-skibidi" class="btn-upgrade"><span id="cost-skibidi">100 Rizz</span></button>
+                </div>
+                <div class="upgrade-card">
+                    <span class="upgrade-icon">🤓</span>
+                    <div class="upgrade-info"><b>Anti-Nerd</b><small>+3/click</small></div>
+                    <button id="btn-upgrade-antinerd" class="btn-upgrade"><span id="cost-antinerd">300 Rizz</span></button>
+                </div>
+                <div class="upgrade-card">
+                    <span class="upgrade-icon">💎</span>
+                    <div class="upgrade-info"><b>Sigma Mode</b><small>+5/seg</small></div>
+                    <button id="btn-upgrade-sigma" class="btn-upgrade"><span id="cost-sigma">500 Rizz</span></button>
+                </div>
+            </div>
+        </div>
+        <button id="btn-back-brainrot" class="btn-primary" style="margin-top:25px;">🏠 Volver</button>
+    </div>
+
+    <!-- MERCADO -->
+    <div id="market-screen" class="screen">
+        <h2 class="title">🛒 Mercado<br><span>Mágico</span></h2>
+        <p class="market-subtitle">Gasta sabiamente, Sigma 🗿</p>
+        <div class="market-grid">
+            <div class="market-item">
+                <div class="market-icon">🃏</div>
+                <h3>Dorso Épico</h3>
+                <p>Cartas con skin de fuego</p>
+                <button class="btn-buy" data-currency="diamond" data-price="50">💎 50</button>
+            </div>
+            <div class="market-item">
+                <div class="market-icon">🌟</div>
+                <h3>Rastro Estelar</h3>
+                <p>Deja estrellas al mover</p>
+                <button class="btn-buy" data-currency="coin" data-price="500">🪙 500</button>
+            </div>
+            <div class="market-item rarity-epic">
+                <div class="market-icon">🗿</div>
+                <h3>Moai Dorado</h3>
+                <p>El sigma absoluto</p>
+                <button class="btn-buy" data-currency="diamond" data-price="150">💎 150</button>
+            </div>
+            <div class="market-item">
+                <div class="market-icon">🟫</div>
+                <h3>Bloque Común</h3>
+                <p>Básico y confiable</p>
+                <button class="btn-buy" data-currency="coin" data-price="100">🪙 100</button>
+            </div>
+            <div class="market-item rarity-rare">
+                <div class="market-icon">🟦</div>
+                <h3>Bloque Pro</h3>
+                <p>Para verdaderos gamers</p>
+                <button class="btn-buy" data-currency="coin" data-price="500">🪙 500</button>
+            </div>
+            <div class="market-item rarity-epic">
+                <div class="market-icon">🟪</div>
+                <h3>Bloque Secreto</h3>
+                <p>¿Qué misterio oculta?</p>
+                <button class="btn-buy" data-currency="diamond" data-price="50">💎 50</button>
+            </div>
+            <div class="market-item rarity-legendary">
+                <div class="market-icon">🟨</div>
+                <h3>Bloque Divino</h3>
+                <p>Poder absoluto</p>
+                <button class="btn-buy" data-currency="diamond" data-price="200">💎 200</button>
+            </div>
+            <div class="market-item rarity-legendary">
+                <div class="market-icon">👑</div>
+                <h3>Corona Sigma</h3>
+                <p>Ostenta tu rango</p>
+                <button class="btn-buy" data-currency="diamond" data-price="999">💎 999</button>
+            </div>
+        </div>
+        <button id="btn-back-market" class="btn-primary" style="margin-top:30px;">🏠 Volver</button>
+    </div>
+
+    <!-- ENCICLOPEDIA BRAINROT -->
+    <div id="character-screen" class="screen">
+        <h2 class="title">📖 Índice<br><span>Brainrot</span> 🧠</h2>
+        <div class="characters-grid">
+            <div class="char-card">
+                <div class="char-emoji">🗿</div>
+                <h3>Moai</h3>
+                <p class="char-title">El Sigma</p>
+                <p class="char-desc">No habla, solo juzga. Pináculo del Rizz. Su silencio vale mil palabras... o 50 diamantes.</p>
+                <div class="char-stats"><span>💪 PODER: MAX</span><span>🧠 RIZZ: ∞</span></div>
+            </div>
+            <div class="char-card">
+                <div class="char-emoji">🚽</div>
+                <h3>Skibidi Toilet</h3>
+                <p class="char-title">Entidad del Caos</p>
+                <p class="char-desc">Aparece cantando su himno cuando menos lo esperas. Genera Rizz auto al invocarle.</p>
+                <div class="char-stats"><span>💪 PODER: CAOS</span><span>🎵 SKIBIDI: 💯</span></div>
+            </div>
+            <div class="char-card">
+                <div class="char-emoji">🤫</div>
+                <h3>Mewing</h3>
+                <p class="char-title">Mandíbula Afilada</p>
+                <p class="char-desc">La mandíbula más afilada del universo. Mejora tu poder de click.</p>
+                <div class="char-stats"><span>💪 MANDÍBULA: S+</span><span>🗣️ HABLA: 0</span></div>
+            </div>
+            <div class="char-card">
+                <div class="char-emoji">🤓</div>
+                <h3>Nerd Emoji</h3>
+                <p class="char-title">Enemigo del Sigma</p>
+                <p class="char-desc">"Ehm, de hecho..." El único ser que puede resetear tu Rizz.</p>
+                <div class="char-stats"><span>🧠 IQ: 200</span><span>😎 RIZZ: -99</span></div>
+            </div>
+            <div class="char-card">
+                <div class="char-emoji">🐹</div>
+                <h3>El Topo</h3>
+                <p class="char-title">Víctima Inocente</p>
+                <p class="char-desc">Solo quiere vivir en paz... pero llevas 30 segundos aplastándolo.</p>
+                <div class="char-stats"><span>💀 APLASTADO: 9999</span><span>😭 JUSTICIA: 0</span></div>
+            </div>
+            <div class="char-card">
+                <div class="char-emoji">🎧</div>
+                <h3>Alok</h3>
+                <p class="char-title">DJ Free Fire</p>
+                <p class="char-desc">Cura aliados mientras pone un banger. Aparece en la Ruleta.</p>
+                <div class="char-stats"><span>🎵 VIBES: MAX</span><span>🪙 COINS: +100</span></div>
+            </div>
+        </div>
+        <button id="btn-back-characters" class="btn-primary" style="margin-top:30px;">🏠 Volver</button>
+    </div>
+
+    <!-- RULETA ÉPICA -->
+    <div id="roulette-screen" class="screen">
+        <h2 class="title" style="text-shadow:0 0 20px #ff00ff,0 0 40px #ff00ff;">CHOOSE YOUR<br><span style="color:#00ffff;">DESTINY</span></h2>
+        <p class="roulette-subtitle">✨ BRAINROT &amp; FREE FIRE EDITION ✨</p>
+        <div class="wheel-container">
+            <div class="wheel-pointer">▼</div>
+            <div id="wheel" class="wheel">
+                <div class="wheel-item" style="--i:0;">🗿</div>
+                <div class="wheel-item" style="--i:1;">🎧</div>
+                <div class="wheel-item" style="--i:2;">🚽</div>
+                <div class="wheel-item" style="--i:3;">🏃‍♀️</div>
+                <div class="wheel-item" style="--i:4;">🤫</div>
+                <div class="wheel-item" style="--i:5;">🗡️</div>
+            </div>
+        </div>
+        <div class="wheel-legend">
+            <span style="color:#8ee119;">🗿 +50💎</span>
+            <span style="color:#00d2ff;">🎧 +100🪙</span>
+            <span style="color:#cc44ff;">🚽 -50🪙</span>
+            <span style="color:#ffaa00;">🏃‍♀️ +200🪙</span>
+            <span style="color:#ff6666;">🤫 Nada</span>
+            <span style="color:#ffd700;">🗡️ +10💎</span>
+        </div>
+        <button id="btn-spin" class="btn-spin">🎰 ¡GIRAR!</button>
+        <div id="roulette-result" class="roulette-result">Premio sorpresa... 🎲</div>
+        <button id="btn-back-roulette" class="btn-secondary" style="margin-top:15px;">🏠 Volver</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
